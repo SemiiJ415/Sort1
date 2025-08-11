@@ -1,0 +1,27 @@
+.uploader {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.uploader input[type="file"] {
+  flex: 1;
+}
+
+.uploader input[type="text"] {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid #ccc;
+}
+
+.uploader button {
+  background-color: #4cafef;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.uploader button:hover {
+  background-color: #3a9cd9;
+}
