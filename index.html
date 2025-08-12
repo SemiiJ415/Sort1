@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Categorizer</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+  <header>
+    <h1>📂 Photo Categorizer</h1>
+  </header>
+
+  <main>
+    <section class="upload-section">
+      <div class="preview-box" id="previewBox">
+      </div>
+
+      <input class="image-btn" type="file" id="imageUpload" accept="image/*" />
+      
+      <input type="text" id="categoryName" placeholder="Enter category name" class="category-input"/>
+      <select id="categorySelect" class="category-select">
+        <option value="">-- Or choose existing category --</option>
+      </select>
+      
+      <button id="uploadBtn">Upload</button>
+
+      <div id="thankYouMessage" class="hidden">✅ Thank you! Your photo has been uploaded.</div>
+    </section>
+
+    <section id="categoryList" class="category-list"></section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
