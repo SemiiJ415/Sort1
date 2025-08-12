@@ -1,105 +1,138 @@
-const imageUpload = document.getElementById("imageUpload");
-const categoryNameInput = document.getElementById("categoryName");
-const categorySelect = document.getElementById("categorySelect");
+const imageInput = document.getElementById("imageInput");
+const categoryInput = document.getElementById("categoryInput");
+const existingCategories = document.getElementById("existingCategories");
 const uploadBtn = document.getElementById("uploadBtn");
-const categoryList = document.getElementById("categoryList");
+const albumsContainer = document.getElementById("albumsContainer");
 const previewBox = document.getElementById("previewBox");
-const thankYouMessage = document.getElementById("thankYouMessage");
+const thankYouMsg = document.getElementById("thankYouMsg");
 
-let categories = {};
+let albums = {};
 
-imageUpload.addEventListener("change", () => {
-  const file = imageUpload.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = e => {
-      previewBox.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
-    };
-    reader.readAsDataURL(file);
-  }
+imageInput.addEventListener("change", () => {
+    previewBox.innerHTML = "";
+    if (imageInput.files.length > 0) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(imageInput.files[0]);
+        previewBox.appendChild(img);
+    } else {
+        previewBox.textContent = "No image selected";
+    }
 });
 
 uploadBtn.addEventListener("click", () => {
-  const file = imageUpload.files[0];
-  if (!file) return alert("Please select an image");
+    const files = imageInput.files;
+    const newCategory = categoryInput.value.trim();
+    const chosenCategory = existingCategories.value;
+    const category = newCategory || chosenCategory;
 
-  const reader = new FileReader();
-  reader.onload = e => {
-    let category = categoryNameInput.value || categorySelect.value;
-    if (!category) return alert("Please enter or select a category");
+    if (!files.length || !category) {
+        alert("Please select an image and enter/choose a category.");
+        return;
+    }
 
-    if (!categories[category]) categories[category] = [];
-    categories[category].push(e.target.result);
+    if (!albums[category]) {
+        albums[category] = [];
+        updateCategoryDropdown();
+    }
 
-    categoryNameInput.value = "";
-    imageUpload.value = "";
-    previewBox.innerHTML = "<p>No image selected</p>";
+    Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            albums[category].push(reader.result);
+            renderAlbums();
+        };
+        reader.readAsDataURL(file);
+    });
 
-    updateCategorySelect();
-    renderCategories();
+    categoryInput.value = "";
+    existingCategories.value = "";
+    imageInput.value = "";
+    previewBox.textContent = "No image selected";
 
-    thankYouMessage.classList.remove("hidden");
-    thankYouMessage.classList.add("visible");
+    thankYouMsg.classList.add("show");
     setTimeout(() => {
-      thankYouMessage.classList.remove("visible");
-      thankYouMessage.classList.add("hidden");
+        thankYouMsg.classList.remove("show");
     }, 2000);
-  };
-  reader.readAsDataURL(file);
 });
 
-function updateCategorySelect() {
-  categorySelect.innerHTML = `<option value="">-- Or choose existing category --</option>`;
-  Object.keys(categories).sort().forEach(cat => {
-    categorySelect.innerHTML += `<option value="${cat}">${cat}</option>`;
-  });
+function updateCategoryDropdown() {
+    existingCategories.innerHTML = `<option value="">Or choose existing category</option>`;
+    Object.keys(albums).sort().forEach(cat => {
+        const option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+        existingCategories.appendChild(option);
+    });
 }
 
-function renderCategories() {
-  categoryList.innerHTML = "";
-  Object.keys(categories).sort().forEach(cat => {
-    const categoryDiv = document.createElement("div");
-    categoryDiv.classList.add("category");
+function renderAlbums() {
+    albumsContainer.innerHTML = "";
+    Object.entries(albums).forEach(([category, images]) => {
+        const albumDiv = document.createElement("div");
+        albumDiv.className = "album";
 
-    categoryDiv.innerHTML = `
-      <h3>
-        <span class="folder-title">${cat}</span>
-        <span>
-          <button onclick="renameCategory('${cat}')">✏️</button>
-          <button onclick="deleteCategory('${cat}')">🗑️</button>
-        </span>
-      </h3>
-      <div class="image-list">
-        ${categories[cat].map((img, idx) => `
-          <div class="image-item">
-            <img src="${img}" alt="Image">
-            <button class="delete-img-btn" onclick="deleteImage('${cat}', ${idx})">X</button>
-          </div>
-        `).join("")}
-      </div>
-    `;
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "album-title";
+        titleDiv.textContent = category;
 
-    categoryList.appendChild(categoryDiv);
-  });
-}
+        let expanded = false;
 
-function deleteCategory(name) {
-  delete categories[name];
-  updateCategorySelect();
-  renderCategories();
-}
+        titleDiv.addEventListener("click", () => {
+            expanded = !expanded;
+            renderAlbumContent();
+        });
 
-function renameCategory(oldName) {
-  const newName = prompt("Enter new category name:", oldName);
-  if (newName && newName !== oldName) {
-    categories[newName] = categories[oldName];
-    delete categories[oldName];
-    updateCategorySelect();
-    renderCategories();
-  }
-}
+        const coverDiv = document.createElement("div");
+        coverDiv.className = "album-cover";
 
-function deleteImage(category, index) {
-  categories[category].splice(index, 1);
-  renderCategories();
+        const expandedDiv = document.createElement("div");
+        expandedDiv.className = "album-expanded";
+        expandedDiv.style.display = "none";
+
+        function renderAlbumContent() {
+            coverDiv.innerHTML = "";
+            expandedDiv.innerHTML = "";
+
+            if (expanded) {
+                expandedDiv.style.display = "grid";
+                images.forEach((imgSrc, index) => {
+                    const imgWrap = document.createElement("div");
+                    imgWrap.className = "image-wrapper";
+
+                    const img = document.createElement("img");
+                    img.src = imgSrc;
+
+                    const delBtn = document.createElement("button");
+                    delBtn.className = "delete-image";
+                    delBtn.textContent = "×";
+                    delBtn.onclick = () => {
+                        albums[category].splice(index, 1);
+                        if (albums[category].length === 0) {
+                            delete albums[category];
+                            updateCategoryDropdown();
+                        }
+                        renderAlbums();
+                    };
+
+                    imgWrap.appendChild(img);
+                    imgWrap.appendChild(delBtn);
+                    expandedDiv.appendChild(imgWrap);
+                });
+            } else {
+                expandedDiv.style.display = "none";
+                images.slice(0, 4).forEach(imgSrc => {
+                    const img = document.createElement("img");
+                    img.src = imgSrc;
+                    coverDiv.appendChild(img);
+                });
+            }
+        }
+
+        renderAlbumContent();
+
+        albumDiv.appendChild(titleDiv);
+        albumDiv.appendChild(coverDiv);
+        albumDiv.appendChild(expandedDiv);
+        albumsContainer.appendChild(albumDiv);
+    });
 }

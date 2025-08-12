@@ -1,37 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo Categorizer</title>
-  <link rel="stylesheet" href="styles/main.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Album Manager</title>
+    <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
+    <div class="upload-section">
+        <h1>Sorta</h1>
+        <div class="upload-row">
+            <div class="preview-box" id="previewBox">No image selected</div>
+            <label class="file-label">
+                <input type="file" id="imageInput" accept="image/*" multiple hidden>
+                <span class="file-btn">Choose Files</span>
+            </label>
+        </div>
+        <input type="text" id="categoryInput" placeholder="Enter new category name">
+        <select id="existingCategories">
+            <option value="">choose existing category</option>
+        </select>
+        <button id="uploadBtn">Upload</button>
+        <div id="thankYouMsg" class="thank-you hidden">Thanks for uploading! 🎉</div>
+    </div>
 
-  <header>
-    <h1>📂 Photo Categorizer</h1>
-  </header>
+    <div class="albums-container" id="albumsContainer"></div>
 
-  <main>
-    <section class="upload-section">
-      <div class="preview-box" id="previewBox">
-      </div>
-
-      <input class="image-btn" type="file" id="imageUpload" accept="image/*" />
-      
-      <input type="text" id="categoryName" placeholder="Enter category name" class="category-input"/>
-      <select id="categorySelect" class="category-select">
-        <option value="">-- Or choose existing category --</option>
-      </select>
-      
-      <button id="uploadBtn">Upload</button>
-
-      <div id="thankYouMessage" class="hidden">✅ Thank you! Your photo has been uploaded.</div>
-    </section>
-
-    <section id="categoryList" class="category-list"></section>
-  </main>
-
-  <script src="js/app.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
